@@ -1,4 +1,5 @@
 import { Modal } from "antd";
+import axios from "axios";
 import React, { useState } from "react";
 
 const ModalForm = ({
@@ -7,25 +8,25 @@ const ModalForm = ({
   modalStatus,
   setModalStatus,
   setUpdateStatus,
-  onSubmit
+
 }) => {
-  const [formData, setFormData] = useState({
-    name: "",
-    customerName: "",
-    date: "",
-    products: [
-      { productName: "", qty: 1, rate: 0, amount: 0 }
-    ],
+  const [formData, setFormData] = useState(modalData ? { ...modalData } : {
+    name: "er",
+    customerName: "sd",
+    date: new Date().toISOString().split("T")[0],
+    products: [{ productName: "we", qty: "1", rate: "12", amount: "12" }],
   });
 
-  // Close modal
+
+  console.log("formData", modalData);
+
+
   const cancelModal = () => {
     setUpdateStatus((prev) => !prev);
     setModalData("");
     setModalStatus(false);
   };
 
-  // Input change handler for main fields
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -33,40 +34,56 @@ const ModalForm = ({
     });
   };
 
-  // Product field change
   const handleProductChange = (index, field, value) => {
     const updatedProducts = [...formData.products];
     const product = updatedProducts[index];
 
     product[field] = value;
-
-    // Auto calculate amount
     product.amount = product.qty * product.rate;
 
     setFormData({ ...formData, products: updatedProducts });
   };
 
-  // Add new product
   const addProduct = () => {
     setFormData({
       ...formData,
       products: [
         ...formData.products,
-        { productName: "", qty: 1, rate: 0, amount: 0 },
+        { productName: "", qty: "", rate: "", amount: "" },
       ],
     });
   };
 
-  // Remove product
   const removeProduct = (index) => {
     const updated = formData.products.filter((_, i) => i !== index);
     setFormData({ ...formData, products: updated });
   };
 
-  // Submit handler
-  const handleSubmit = () => {
-    onSubmit(formData); // parent ko full data bhej raha hu
-    cancelModal();
+  const handleSubmit = async () => {
+    const API = import.meta.env.VITE_API_URL;
+    try {
+      const response = await axios.post(`${API}/invoice/create`, formData);
+
+      console.log("API Response:", response.data);
+
+      cancelModal();
+
+    } catch (error) {
+      console.error("API Error:", error);
+    }
+  };
+  const updateSubmit = async () => {
+    const API = import.meta.env.VITE_API_URL;
+    try {
+      const response = await axios.patch(`${API}/invoice/update/${modalData?._id}`, formData);
+
+      console.log("API Response:", response.data);
+
+      cancelModal();
+
+    } catch (error) {
+      console.error("API Error:", error);
+    }
   };
 
   return (
@@ -76,97 +93,106 @@ const ModalForm = ({
         centered
         open={modalStatus}
         onCancel={cancelModal}
-        onOk={handleSubmit}
-        width={600}   // yahan width badha sakte ho
-  style={{ maxWidth: "90%" }}
+        onOk={modalData ? updateSubmit : handleSubmit}
+        width={800}
         okText="Save Invoice"
       >
-        {/* Name */}
-        <label>Shop/Owner Name</label>
-        <input
-          type="text"
-          name="name"
-          className="w-full border rounded px-2 py-1 mb-2"
-          value={formData.name}
-          onChange={handleChange}
-        />
+        {/* Shop/Owner Name */}
+        <div className="mb-3">
+          <label className="form-label">Shop/Owner Name</label>
+          <input
+            type="text"
+            name="name"
+            className="form-control"
+            value={formData.name}
+            onChange={handleChange}
+          />
+        </div>
 
         {/* Customer Name */}
-        <label>Customer Name</label>
-        <input
-          type="text"
-          name="customerName"
-          className="w-full border rounded px-2 py-1 mb-2"
-          value={formData.customerName}
-          onChange={handleChange}
-        />
+        <div className="mb-3">
+          <label className="form-label">Customer Name</label>
+          <input
+            type="text"
+            name="customerName"
+            className="form-control"
+            value={formData.customerName}
+            onChange={handleChange}
+          />
+        </div>
 
         {/* Date */}
-        <label>Date</label>
-        <input
-          type="date"
-          name="date"
-          className="w-full border rounded px-2 py-1 mb-3"
-          value={formData.date}
-          onChange={handleChange}
-        />
+        <div className="mb-3">
+          <label className="form-label">Date</label>
+          <input
+            type="date"
+            name="date"
+            className="form-control"
+            value={formData.date}
+            onChange={handleChange}
+          />
+        </div>
 
-        <h3 className="font-semibold mt-3 mb-2">Products</h3>
+        <h5 className="fw-bold mt-4 mb-2">Products</h5>
 
         {formData.products.map((item, index) => (
           <div
             key={index}
-            className="border p-3 rounded mb-2 bg-gray-50"
+            className="border rounded p-3 mb-3 bg-light"
           >
-            <label>Product Name</label>
-            <input
-              type="text"
-              className="w-full border rounded px-2 py-1 mb-2"
-              value={item.productName}
-              onChange={(e) =>
-                handleProductChange(index, "productName", e.target.value)
-              }
-            />
+            {/* Product Name */}
+            <div className="mb-3">
+              <label className="form-label">Product Name</label>
+              <input
+                type="text"
+                className="form-control"
+                value={item.productName}
+                onChange={(e) =>
+                  handleProductChange(index, "productName", e.target.value)
+                }
+              />
+            </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <div>
-                <label>Qty</label>
+            <div className="row">
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Qty</label>
                 <input
                   type="number"
-                  className="w-full border rounded px-2 py-1"
+                  className="form-control"
                   value={item.qty}
                   onChange={(e) =>
-                    handleProductChange(index, "qty", Number(e.target.value))
+                    handleProductChange(index, "qty", e.target.value)
                   }
                 />
               </div>
 
-              <div>
-                <label>Rate</label>
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Rate</label>
                 <input
                   type="number"
-                  className="w-full border rounded px-2 py-1"
+                  className="form-control"
                   value={item.rate}
                   onChange={(e) =>
-                    handleProductChange(index, "rate", Number(e.target.value))
+                    handleProductChange(index, "rate", e.target.value)
                   }
                 />
               </div>
 
-              <div>
-                <label>Amount</label>
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Amount</label>
                 <input
                   type="number"
-                  className="w-full border rounded px-2 py-1 bg-gray-200"
+                  className="form-control bg-secondary-subtle"
                   value={item.amount}
                   readOnly
                 />
               </div>
             </div>
 
+            {/* Remove Button */}
             {formData.products.length > 1 && (
               <button
-                className="mt-2 text-red-600"
+                className="btn btn-danger btn-sm mt-2"
                 onClick={() => removeProduct(index)}
               >
                 Remove
@@ -175,10 +201,8 @@ const ModalForm = ({
           </div>
         ))}
 
-        <button
-          className="mt-2 bg-blue-600 text-white px-3 py-1 rounded"
-          onClick={addProduct}
-        >
+        {/* Add Product */}
+        <button className="btn btn-primary mt-2" onClick={addProduct}>
           + Add Product
         </button>
       </Modal>
