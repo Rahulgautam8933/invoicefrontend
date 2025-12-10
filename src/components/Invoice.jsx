@@ -1,38 +1,37 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Printer } from "lucide-react";
+import { useParams } from "react-router-dom";
+import axios from "axios";
 
 export default function Invoice() {
+
   const printRef = useRef(null);
+  const { id } = useParams();
+  const [invoice, setInvoice] = useState(null);
 
-  const [invoiceData, setInvoiceData] = useState({
-    billNo: "",
-    date: new Date().toISOString().split("T")[0],
-    customerName: "M/S",
-    items: Array(12)
-      .fill(null)
-      .map(() => ({ particular: "", qty: "", rate: "", amount: "" })),
-    customerSign: "",
-    authoritySign: "Anil Ojha",
-  });
+  console.log("invoice", invoice);
 
-  const handleItemChange = (index, field, value) => {
-    const newItems = [...invoiceData.items];
-    newItems[index] = { ...newItems[index], [field]: value };
 
-    if (field === "qty" || field === "rate") {
-      const qty = parseFloat(newItems[index].qty) || 0;
-      const rate = parseFloat(newItems[index].rate) || 0;
-      newItems[index].amount = (qty * rate).toFixed(2);
-    }
+  useEffect(() => {
+    const API = import.meta.env.VITE_API_URL;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const fetchInvoice = async () => {
+      try {
+        const res = await axios.get(`${API}/invoice/${id}`);
+        setInvoice(res.data.data);
+      } catch (error) {
+        console.error("Error fetching invoice:", error);
+      }
+    };
 
-    setInvoiceData({ ...invoiceData, items: newItems });
-  };
+    fetchInvoice();
 
-  const calculateTotal = () => {
-    return invoiceData.items
-      .reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
-      .toFixed(2);
-  };
+  }, []);
+
+  const data = [
+    {}, {}, {}, {}, {}, {}
+  ]
+
 
   // 🔥 Print only invoice
   const handlePrint = () => {
@@ -42,7 +41,7 @@ export default function Invoice() {
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
-    window.location.reload(); // avoid UI break
+    window.location.reload();
   };
 
   return (
@@ -74,31 +73,16 @@ export default function Invoice() {
             </div>
             <div className="p-2">
               <span className="font-semibold">DATE</span>
-              <input
-                type="date"
-                value={invoiceData.date}
-                onChange={(e) =>
-                  setInvoiceData({ ...invoiceData, date: e.target.value })
-                }
-                className="ml-2 border-b border-gray-400 outline-none"
-              />
+              <span className="ml-2 border-b border-gray-400 outline-none">{invoice?.date}</span>
+
             </div>
           </div>
 
           <div className="grid grid-cols-2 border-b-2 border-black">
             <div className="p-2 border-r-2 border-black flex items-center">
               <span className="font-semibold mr-2">M/S</span>
-              <input
-                type="text"
-                value={invoiceData.customerName}
-                onChange={(e) =>
-                  setInvoiceData({
-                    ...invoiceData,
-                    customerName: e.target.value,
-                  })
-                }
-                className="flex-1 border-b border-gray-400 outline-none"
-              />
+              <span className="flex-1 border-b border-gray-400 outline-none">{invoice?.customerName}</span>
+
             </div>
             <div className="p-2 text-center">
               <span className="font-semibold">BILL</span>
@@ -109,14 +93,8 @@ export default function Invoice() {
             <div className="p-2 border-r-2 border-black"></div>
             <div className="p-2 flex items-center justify-center">
               <span className="font-semibold mr-2">BILL NO.</span>
-              <input
-                type="text"
-                value={invoiceData.billNo}
-                onChange={(e) =>
-                  setInvoiceData({ ...invoiceData, billNo: e.target.value })
-                }
-                className="w-24 border-b border-gray-400 outline-none text-center"
-              />
+              <span className="w-24 border-b border-gray-400 outline-none text-center">{invoice?.billNo}</span>
+
             </div>
           </div>
 
@@ -137,7 +115,7 @@ export default function Invoice() {
             <div className="col-span-2 p-2 text-center">AMOUNT</div>
           </div>
 
-          {invoiceData.items.map((item, index) => (
+          {invoice?.products?.map((item, index) => (
             <div
               key={index}
               className="grid grid-cols-12 border-b-2 border-black"
@@ -147,40 +125,63 @@ export default function Invoice() {
               </div>
 
               <div className="col-span-5 p-1 border-r-2 border-black">
-                <input
-                  type="text"
-                  value={item.particular}
-                  onChange={(e) =>
-                    handleItemChange(index, "particular", e.target.value)
-                  }
-                  className="w-full outline-none text-sm"
-                />
+                <span className="w-full outline-none text-center">
+                  {item?.productName}
+                </span>
+
               </div>
 
               <div className="col-span-2 p-1 border-r-2 border-black">
-                <input
-                  type="number"
-                  value={item.qty}
-                  onChange={(e) =>
-                    handleItemChange(index, "qty", e.target.value)
-                  }
-                  className="w-full outline-none text-center"
-                />
+                <span className="w-full outline-none text-center">
+                  {item?.qty}
+                </span>
+
               </div>
 
               <div className="col-span-2 p-1 border-r-2 border-black">
-                <input
-                  type="number"
-                  value={item.rate}
-                  onChange={(e) =>
-                    handleItemChange(index, "rate", e.target.value)
-                  }
-                  className="w-full outline-none text-center"
-                />
+                <span className="w-full outline-none text-center">
+                  {item?.rate}
+                </span>
+
+              </div>
+
+              <div className="col-span-2 p-1 text-center ">
+                ₹{item?.amount}
+              </div>
+            </div>
+          ))}
+          {data?.map((item, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-12 border-b-2 border-black"
+            >
+              <div className="col-span-1 p-1 border-r-2 border-black text-center text-sm">
+                {invoice?.products.length + index + 1}
+              </div>
+
+              <div className="col-span-5 p-1 border-r-2 border-black">
+                <span className="w-full outline-none text-sm">
+                  {item?.productName}
+                </span>
+
+              </div>
+
+              <div className="col-span-2 p-1 border-r-2 border-black">
+                <span className="w-full outline-none text-center">
+                  {item?.qty}
+                </span>
+
+              </div>
+
+              <div className="col-span-2 p-1 border-r-2 border-black">
+                <span className="w-full outline-none text-center">
+                  {item?.rate}
+                </span>
+
               </div>
 
               <div className="col-span-2 p-1 text-center text-sm">
-                {item.amount}
+                {item?.amount}
               </div>
             </div>
           ))}
@@ -190,7 +191,7 @@ export default function Invoice() {
               TOTAL
             </div>
             <div className="col-span-2 p-2 text-center font-semibold">
-              {calculateTotal()}
+              ₹{invoice?.finalTotal}
             </div>
           </div>
 
@@ -199,7 +200,7 @@ export default function Invoice() {
               All Total
             </div>
             <div className="col-span-2 p-2 text-center font-semibold">
-              {calculateTotal()}
+              ₹{invoice?.finalTotal}
             </div>
           </div>
         </div>

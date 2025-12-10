@@ -3,10 +3,12 @@ import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import Invoice from "./components/Invoice";
 import './App.css'
+import { Toaster } from "react-hot-toast";
 
 function App() {
   return (
     <BrowserRouter>
+      <div><Toaster /></div>
       <Navbar />
 
       <Routes>

@@ -3,7 +3,8 @@ import { Search, Plus, Eye, Edit2, Trash2, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import ModalForm from './ModalForm';
-import { Table } from 'antd';
+import { Modal, Table } from 'antd';
+import toast from 'react-hot-toast';
 
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,7 +26,7 @@ export default function Home() {
   const fetchInvoices = async (p = page, l = limit) => {
     try {
       const res = await axios.get(`${API}/invoice`, {
-        params: { page: p, limit: l }
+        params: { page: p, limit: l, search: searchTerm }
       });
 
       setInvoices(res?.data?.data?.invoices || []);
@@ -39,10 +40,15 @@ export default function Home() {
   };
 
 
+  useEffect(() => {
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+  }, []);
 
   useEffect(() => {
     fetchInvoices();
-  }, [updateStatus]);
+  }, [updateStatus, searchTerm]);
 
 
 
@@ -53,6 +59,38 @@ export default function Home() {
     navigate(`/invoice/${data._id}`);
 
   }
+  const { confirm } = Modal;
+
+  const deleteItem = (invoice) => {
+    confirm({
+      title: 'Are you sure you want to delete this invoice?',
+      icon: <Trash2 />,
+      okText: 'Yes',
+      okType: 'danger',
+      cancelText: 'No',
+      onOk: async () => {
+        try {
+          await axios.delete(`${API}/invoice/delete/${invoice._id}`);
+          setUpdateStatus(prev => !prev);
+          toast.success("Invoice Deleted Successfully")
+        } catch (error) {
+          console.error('Error deleting invoice:', error);
+          Modal.error({
+            title: 'Delete Failed',
+            content: 'Failed to delete invoice. Please try again.',
+          });
+        }
+      },
+      onCancel() {
+
+      },
+    });
+  };
+
+
+
+
+
 
 
   const columns = [
@@ -60,7 +98,7 @@ export default function Home() {
       title: "Sr No",
       dataIndex: "srNo",
       key: "srNo",
-      render: (_, __, index) => index + 1,
+      render: (_, __, index) => (page - 1) * limit + (index + 1),
     },
     {
       title: "Bill No",
@@ -89,12 +127,19 @@ export default function Home() {
       key: "finalTotal",
     },
     {
+      title: "Paid Status",
+      dataIndex: "paidStatus",
+      key: "paidStatus",
+    },
+    {
       title: "Action",
       key: "action",
       render: (_, item) => {
         return (
           <div className="d-flex gap-2 m-2 flex column">
-            <Eye />
+            <Eye onClick={() => {
+              viewInvoice(item)
+            }} />
 
             <Edit2
               onClick={() => {
@@ -104,7 +149,9 @@ export default function Home() {
               style={{ cursor: "pointer" }}
             />
 
-            <Trash2 />
+            <Trash2 onClick={() => {
+              deleteItem(item)
+            }} />
           </div>
         );
       },
@@ -120,7 +167,7 @@ export default function Home() {
       {/* Main Content with top padding for fixed navbar */}
       <div className="pt-24 px-6 pb-6">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-6">
+          {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-6">
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h3 className="text-gray-600 text-sm font-medium mb-2">Total Invoices</h3>
               <p className="text-3xl font-bold text-gray-900">{invoices.length}</p>
@@ -135,7 +182,7 @@ export default function Home() {
                 ₹{invoices.filter(inv => inv.status === 'Pending').reduce((sum, inv) => sum + inv.total, 0).toLocaleString()}
               </p>
             </div>
-          </div>
+          </div> */}
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-800 mb-2">Invoice Management</h1>
