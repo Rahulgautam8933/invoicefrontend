@@ -12,6 +12,8 @@ export default function Home() {
   const [invoices, setInvoices] = useState([]);
   const [modalData, setModalData] = useState("");
   const [updateStatus, setUpdateStatus] = useState(false);
+  const [loading, setLoading] = useState(true);
+
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -28,13 +30,15 @@ export default function Home() {
       const res = await axios.get(`${API}/invoice`, {
         params: { page: p, limit: l, search: searchTerm }
       });
-
+setLoading(false)
       setInvoices(res?.data?.data?.invoices || []);
       setTotal(res?.data?.data?.total || 0);
       setPage(res?.data?.data?.page || p);
       setLimit(res?.data?.data?.limit || l);
 
     } catch (error) {
+      setLoading(false)
+      setInvoices([])
       console.error("Error fetching invoices:", error);
     }
   };
@@ -221,6 +225,7 @@ export default function Home() {
               <Table
                 dataSource={invoices}
                 columns={columns}
+                loading={loading}
                 pagination={{
                   current: page,
                   pageSize: limit,

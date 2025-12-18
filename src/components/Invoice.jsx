@@ -12,6 +12,7 @@ export default function Invoice() {
   console.log("invoice", invoice);
 
 
+
   useEffect(() => {
     const API = import.meta.env.VITE_API_URL;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -32,6 +33,37 @@ export default function Invoice() {
     {}, {}, {}, {}, {}, {}
   ]
 
+  const bankData = [
+    {
+      label: "",
+      value: "Anil Ojha"
+    },
+    {
+      label: "CUSTOMER SIGN",
+      value: "AUTHORITY SIGN"
+    },
+    {
+      label: "",
+      value: ""
+    },
+    {
+      label: "",
+      value: ""
+    },
+    {
+      label: "Bank Name:",
+      value: "Indian Bank"
+    },
+    {
+      label: "IFSC Code:",
+      value: "IDIB000L559"
+    },
+    {
+      label: "A/C No:",
+      value: "7396365754"
+    },
+  ]
+
 
   // 🔥 Print only invoice
   const handlePrint = () => {
@@ -49,29 +81,29 @@ export default function Invoice() {
       {/* 🔥 ONLY THIS AREA WILL BE PRINTED */}
       <div ref={printRef} className="max-w-4xl mx-auto bg-white mt-24 shadow-lg">
         <div className="bg-white border-2 border-black">
-          <div className="text-center py-4 border-b-2 border-black">
-            <h1 className="text-3xl font-bold">Gatimaan Computer &</h1>
-            <h1 className="text-3xl font-bold">Graphics</h1>
+          <div className="text-center py-1 border-b-2 border-black">
+            <h3 className="text-xl font-bold">Gatimaan Computer &</h3>
+            <h3 className="text-xl font-bold">Graphics</h3>
           </div>
 
           <div className="text-center py-2 border-b-2 border-black text-sm">
-            <p>
+            <p className="m-0 p-0">
               Laptop, Desktop, Printer Repairing, Computer Accessories & Online
               Work
             </p>
-            <p className="font-semibold">
+            <p className="font-semibold m-0 p-0">
               UGF - 67 Adarsh Vihar, Shankar Engineering College Chauraha
             </p>
           </div>
 
           <div className="grid grid-cols-2 border-b-2 border-black">
-            <div className="p-2 border-r-2 border-black">
-              <p className="text-sm">
+            <div className="p-1 border-r-2 border-black">
+              <p className="text-sm m-0 p-0">
                 <span className="font-semibold">MOB:</span> +91-9507016343,
                 +91-9415201091
               </p>
             </div>
-            <div className="p-2">
+            <div className="p-1">
               <span className="font-semibold">DATE</span>
               <span className="ml-2 border-b border-gray-400 outline-none">{invoice?.date}</span>
 
@@ -79,19 +111,19 @@ export default function Invoice() {
           </div>
 
           <div className="grid grid-cols-2 border-b-2 border-black">
-            <div className="p-2 border-r-2 border-black flex items-center">
+            <div className="p-1 border-r-2 border-black flex items-center">
               <span className="font-semibold mr-2">M/S</span>
               <span className="flex-1 border-b border-gray-400 outline-none">{invoice?.customerName}</span>
 
             </div>
-            <div className="p-2 text-center">
+            <div className="p-1 text-center">
               <span className="font-semibold">BILL</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 border-b-2 border-black">
-            <div className="p-2 border-r-2 border-black"></div>
-            <div className="p-2 flex items-center justify-center">
+            <div className="p-1 border-r-2 border-black"></div>
+            <div className="p-1 flex items-center justify-center">
               <span className="font-semibold mr-2">BILL NO.</span>
               <span className="w-24 border-b border-gray-400 outline-none text-center">{invoice?.billNo}</span>
 
@@ -100,19 +132,19 @@ export default function Invoice() {
 
           {/* Table Header */}
           <div className="grid grid-cols-12 border-b-2 border-black font-semibold bg-gray-50">
-            <div className="col-span-1 p-2 border-r-2 border-black text-center">
+            <div className="col-span-1 p-1 border-r-2 border-black text-center">
               SL. NO.
             </div>
-            <div className="col-span-5 p-2 border-r-2 border-black text-center">
+            <div className="col-span-5 p-1 border-r-2 border-black text-center">
               PARTICULAR
             </div>
-            <div className="col-span-2 p-2 border-r-2 border-black text-center">
+            <div className="col-span-2 p-1 border-r-2 border-black text-center">
               QTY
             </div>
-            <div className="col-span-2 p-2 border-r-2 border-black text-center">
+            <div className="col-span-2 p-1 border-r-2 border-black text-center">
               RATE
             </div>
-            <div className="col-span-2 p-2 text-center">AMOUNT</div>
+            <div className="col-span-2 p-1 text-center">AMOUNT</div>
           </div>
 
           {invoice?.products?.map((item, index) => (
@@ -155,8 +187,8 @@ export default function Invoice() {
               key={index}
               className="grid grid-cols-12 border-b-2 border-black"
             >
-              <div className="col-span-1 p-1 border-r-2 border-black text-center text-sm">
-                {invoice?.products.length + index + 1}
+              <div style={{ height: "30px" }} className="col-span-1 p-1 border-r-2 border-black text-center text-sm">
+
               </div>
 
               <div className="col-span-5 p-1 border-r-2 border-black">
@@ -187,22 +219,69 @@ export default function Invoice() {
           ))}
 
           <div className="grid grid-cols-12 border-b-2 border-black bg-gray-50">
-            <div className="col-span-10 p-2 border-r-2 border-black text-right font-semibold">
+            <div className="col-span-10 p-1 border-r-2 border-black text-right font-semibold">
               TOTAL
             </div>
-            <div className="col-span-2 p-2 text-center font-semibold">
+            <div className="col-span-2 p-1 text-center font-semibold">
               ₹{invoice?.finalTotal}
             </div>
           </div>
 
           <div className="grid grid-cols-12 border-b-2 border-black">
-            <div className="col-span-10 p-2 border-r-2 border-black text-right font-semibold">
+            <div className="col-span-10 p-1 border-r-2 border-black text-right font-semibold">
               All Total
             </div>
-            <div className="col-span-2 p-2 text-center font-semibold">
+            <div className="col-span-2 p-1 text-center font-semibold">
               ₹{invoice?.finalTotal}
             </div>
           </div>
+
+
+  <div
+                  className="grid grid-cols-12 border-b-2 border-black"
+                >
+                  <div style={{ height: "30px" }} className="col-span-6 p-1 border-r-2 border-black text-center text-sm">
+                 
+                  </div>
+               <div
+  style={{ height: "30px" }}
+  className="col-span-6 p-1 font-bold border-black text-sm flex justify-end items-center"
+>
+  <img className="mt-13" src="/sign2.png" width="190px" alt="" />
+</div>
+                </div>
+  <div
+                  className="grid grid-cols-12 border-b-2 border-black"
+                >
+                  <div style={{ height: "30px" }} className="col-span-6 p-1 border-r-2 border-black text-center text-sm">
+                  </div>
+                  <div style={{ height: "30px" }} className="col-span-6 p-1 font-bold  border-black text-center text-sm">
+                  </div>
+                </div>
+
+
+
+
+          {
+            bankData?.map((item, index) => {
+              return (
+                <div
+                  key={index}
+                  className="grid grid-cols-12 border-b-2 border-black"
+                >
+                  <div style={{ height: "30px" }} className="col-span-6 p-1 border-r-2 border-black text-center text-sm">
+                    {item?.label}
+                  </div>
+                  <div style={{ height: "30px" }} className="col-span-6 p-1 font-bold  border-black text-center text-sm">
+                    {item?.value}
+                  </div>
+                </div>
+
+              )
+            })
+          }
+
+
         </div>
       </div>
 
@@ -210,7 +289,7 @@ export default function Invoice() {
       <div className="mt-4 text-center print:hidden">
         <button
           onClick={handlePrint}
-          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2 mx-auto"
+          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-1 mx-auto"
         >
           <Printer size={20} />
           Print Invoice
