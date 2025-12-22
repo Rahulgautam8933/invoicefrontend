@@ -30,7 +30,7 @@ export default function Invoice() {
   }, []);
 
   const data = [
-    {}, {}, {}, {}, {}, {}
+    {}, {}, {}, {}
   ]
 
   const bankData = [
@@ -46,10 +46,7 @@ export default function Invoice() {
       label: "",
       value: ""
     },
-    {
-      label: "",
-      value: ""
-    },
+   
     {
       label: "Bank Name:",
       value: "Indian Bank"
@@ -82,8 +79,8 @@ export default function Invoice() {
       <div ref={printRef} className="max-w-4xl mx-auto bg-white mt-24 shadow-lg">
         <div className="bg-white border-2 border-black">
           <div className="text-center py-1 border-b-2 border-black">
-            <h3 className="text-xl font-bold">Gatimaan Computer &</h3>
-            <h3 className="text-xl font-bold">Graphics</h3>
+            <h3 className="text-xl font-bold">Gatimaan Computer & Graphics</h3>
+            
           </div>
 
           <div className="text-center py-2 border-b-2 border-black text-sm">
@@ -182,41 +179,46 @@ export default function Invoice() {
               </div>
             </div>
           ))}
-          {data?.map((item, index) => (
-            <div
-              key={index}
-              className="grid grid-cols-12 border-b-2 border-black"
-            >
-              <div style={{ height: "30px" }} className="col-span-1 p-1 border-r-2 border-black text-center text-sm">
-
+          {data?.map((item, index) =>{
+            const isLast = index === data.length - 1;
+            return (
+              <div
+                key={index}
+                className={`grid grid-cols-12 ${isLast ? "border-b-2 border-black" : ""}`}
+    >
+                <div style={{ height: "30px" }} className="col-span-1 p-1 border-r-2 border-black text-center text-sm">
+  
+                </div>
+  
+                <div className="col-span-5 p-1 border-r-2 border-black">
+                  <span className="w-full outline-none text-sm">
+                    {item?.productName}
+                  </span>
+  
+                </div>
+  
+                <div className="col-span-2 p-1 border-r-2 border-black">
+                  <span className="w-full outline-none text-center">
+                    {item?.qty}
+                  </span>
+  
+                </div>
+  
+                <div className="col-span-2 p-1 border-r-2 border-black">
+                  <span className="w-full outline-none text-center">
+                    {item?.rate}
+                  </span>
+  
+                </div>
+  
+                <div className="col-span-2 p-1 text-center text-sm">
+                  {item?.amount}
+                </div>
               </div>
-
-              <div className="col-span-5 p-1 border-r-2 border-black">
-                <span className="w-full outline-none text-sm">
-                  {item?.productName}
-                </span>
-
-              </div>
-
-              <div className="col-span-2 p-1 border-r-2 border-black">
-                <span className="w-full outline-none text-center">
-                  {item?.qty}
-                </span>
-
-              </div>
-
-              <div className="col-span-2 p-1 border-r-2 border-black">
-                <span className="w-full outline-none text-center">
-                  {item?.rate}
-                </span>
-
-              </div>
-
-              <div className="col-span-2 p-1 text-center text-sm">
-                {item?.amount}
-              </div>
-            </div>
-          ))}
+            )
+          } 
+        )
+        }
 
           <div className="grid grid-cols-12 border-b-2 border-black bg-gray-50">
             <div className="col-span-10 p-1 border-r-2 border-black text-right font-semibold">
