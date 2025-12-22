@@ -114,7 +114,7 @@ export default function Invoice() {
 
             </div>
             <div className="p-1 text-center">
-              <span className="font-semibold">BILL</span>
+              <span className="font-semibold">Quotation</span>
             </div>
           </div>
 
