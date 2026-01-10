@@ -17,6 +17,7 @@ const ModalForm = ({
     customerPhone: "",
     customerEmail: "",
     paidStatus: "Unpaid",
+    billType: "Bill",
     date: new Date().toISOString().split("T")[0],
     products: [{ productName: "", qty: "", rate: "", amount: "" }],
   });
@@ -170,6 +171,21 @@ const ModalForm = ({
                 <option value="">Please Select</option>
                 <option value="Unpaid">Unpaid</option>
                 <option value="Paid">Paid</option>
+              </select>
+
+            </div>
+          </div>
+          <div className="col-12 col-md-6">
+            {/* Date */}
+            <div className="mb-3">
+              <label className="form-label">Bill Type</label>
+              <select name="billType"
+                className="form-control"
+                value={formData.billType}
+                onChange={handleChange}>
+                <option value="">Please Select</option>
+                <option value="Bill">Bill</option>
+                <option value="Quotation">Quotation</option>
               </select>
 
             </div>
